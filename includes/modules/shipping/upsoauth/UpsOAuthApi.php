@@ -574,14 +574,14 @@ class UpsOAuthApi extends base
 
             $type = $quote_info['title'];
             $cost = $quote_info['cost'];
-            if ($method === '' || $method === $type) {
-                $methods[] = $this->getCurrentMethodQuote($quote_info, $method, $type, $cost, $handling_fee_multiplier, $handling_fee_adder);
+            $current_method = $this->getCurrentMethodQuote($quote_info, $method, $type, $cost, $handling_fee_multiplier, $handling_fee_adder);
+            if ($method === '' || $method === $current_method['id']) {
+                $methods[] = $current_method;
             }
         }
         return $methods;
     }
 
-//    protected function getCurrentMethodQuote(array $quote_info, string $method, string $type, string $cost, $handling_fee_multiplier, $handling_fee_adder)
     protected function getCurrentMethodQuote(array $quote_info, $method, $type, $cost, $handling_fee_multiplier, $handling_fee_adder): array
     {
         $title = $type;
@@ -605,6 +605,7 @@ class UpsOAuthApi extends base
         //
         if ($eta_supplied === false && $quote_info['is_saturday_delivery'] === true) {
             $title .= MODULE_SHIPPING_UPSOAUTH_ETA_SATURDAY;
+            $type .= '-saturday';
         }
 
         return [

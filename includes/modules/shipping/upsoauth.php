@@ -27,7 +27,7 @@ class upsoauth extends base
     public $quotes;
     public $tax_class;
 
-    protected $moduleVersion = '1.5.0-beta1';
+    protected $moduleVersion = '1.5.0-beta2';
     protected $upsApi;
 
     protected $_check;
@@ -141,6 +141,19 @@ class upsoauth extends base
                          VALUES
                             ('Include Saturday Delivery?', 'MODULE_SHIPPING_UPSOAUTH_INCLUDE_SATURDAY', 'false', 'Should the shipping-module also quote Saturday delivery, if available? This setting is <em>silently</em> ignored if the <em>Shipping Delay</em> is set to a value other than <code>0</code>.', 6, 8, NULL, 'zen_cfg_select_option([\'true\', \'false\'], ', now())"
                     );
+                    $db->Execute(
+                        "UPDATE " . TABLE_CONFIGURATION . "
+                            SET set_function = 'zen_cfg_select_option([\'Customer Package\', \'UPS Letter\', \'UPS Tube\', \'UPS Pak\', \'UPS Express Box\', \'UPS 25kg Box\', \'UPS 10kg Box\'], '
+                          WHERE configuration_key = 'MODULE_SHIPPING_UPSOAUTH_PACKAGE_TYPE'
+                          LIMIT 1"
+                    );
+                    $db->Execute(
+                        "UPDATE " . TABLE_CONFIGURATION . "
+                            SET configuration_value = '\'UPS 10kg Box\''
+                          WHERE configuration_key = 'MODULE_SHIPPING_UPSOAUTH_PACKAGE_TYPE'
+                            AND configuration_value = '\'UPS 10kg box\''
+                          LIMIT 1"
+                    );
                         //- no break, fall through
                 default:
                     break;
@@ -171,7 +184,7 @@ class upsoauth extends base
                 return;
             }
 
-            $messageStack->add(sprintf(MODULE_SHIPPING_UPSOAUTH_UPDATED, $this->moduleVersion), 'success');
+            $messageStack->add_session(sprintf(MODULE_SHIPPING_UPSOAUTH_UPDATED, $this->moduleVersion), 'success');
         }
 
         // -----
@@ -664,7 +677,7 @@ class upsoauth extends base
 
                 ('Pickup Method', 'MODULE_SHIPPING_UPSOAUTH_PICKUP_METHOD', 'Daily Pickup', 'How do you give packages to UPS?', 6, 4, NULL, 'zen_cfg_select_option([\'Daily Pickup\', \'Customer Counter\', \'One Time Pickup\', \'On Call Air Pickup\', \'Letter Center\', \'Air Service Center\'], ', now()),
 
-                ('Packaging Type', 'MODULE_SHIPPING_UPSOAUTH_PACKAGE_TYPE', 'Customer Package', 'What kind of packaging do you use?', 6, 5, NULL, 'zen_cfg_select_option([\'Customer Package\', \'UPS Letter\', \'UPS Tube\', \'UPS Pak\', \'UPS Express Box\', \'UPS 25kg Box\', \'UPS 10kg box\'], ', now()),
+                ('Packaging Type', 'MODULE_SHIPPING_UPSOAUTH_PACKAGE_TYPE', 'Customer Package', 'What kind of packaging do you use?', 6, 5, NULL, 'zen_cfg_select_option([\'Customer Package\', \'UPS Letter\', \'UPS Tube\', \'UPS Pak\', \'UPS Express Box\', \'UPS 25kg Box\', \'UPS 10kg Box\'], ', now()),
 
                 ('Customer Classification Code', 'MODULE_SHIPPING_UPSOAUTH_CUSTOMER_CLASSIFICATION_CODE', '04', '<br>Choose the type of rates to be returned:<ul><li><b>00</b>: Rates associated with your <em>Shipper Number</em></li><li><b>01</b>: Daily Rates</li><li><b>04</b>: Retail Rates (default)</li><li><b>05</b>: Regional Rates</li><li><b>06</b>: General List Rates</li><li><b>53</b>: Standard List Rates</li></ul>', 6, 6, NULL, 'zen_cfg_select_option([\'00\', \'01\', \'04\', \'05\', \'06\', \'53\'], ', now()),
 

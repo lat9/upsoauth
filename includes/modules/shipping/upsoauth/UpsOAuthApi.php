@@ -27,13 +27,13 @@ class UpsOAuthApi extends base
     const API_RATING = 'api/rating/v2409/Shoptimeintransit';    //- Gives *all* UPS shipping methods for a given From->To address.
     const API_RATING_SUBVERSION = '2409';
 
-    protected $endpoint;
+    protected string $endpoint;
 
-    protected $currencyCode;
+    protected string $currencyCode;
 
-    protected $packagingTypes;
-    protected $pickupMethods;
-    protected $serviceCodes;
+    protected array $packagingTypes;
+    protected array $pickupMethods;
+    protected array $serviceCodes;
 
     /**
      * Indicates the type of ETA included, if configured. Initially set to 'days'
@@ -41,17 +41,17 @@ class UpsOAuthApi extends base
      *
      * @var string
      */
-    protected $etaType = 'days';
+    protected string $etaType = 'days';
 
-    protected $debug;
-    protected $logfile;
+    protected bool $debug;
+    protected string $logfile;
 
     // -----
     // This value indicates the API version, which is not necessarily the same as the version of the
     // shipping-module itself.  It'll be updated if any new methods are introduced or additional
     // parameters added to existing methods.
     //
-    private $upsOAuthApiVersion = '1.5.0';
+    private string $upsOAuthApiVersion = '1.5.0';
 
     // -----
     // Class constructor:
@@ -60,7 +60,7 @@ class UpsOAuthApi extends base
     // - $debug: Indicates whether ((bool)true) or not the class debug is to be enabled.
     // - $debug_logfile: Identifies the filename (including path) to which debug output is to be written.
     //
-    public function __construct($endpoint_type, $debug, $debug_logfile)
+    public function __construct(string $endpoint_type, bool $debug, string $debug_logfile)
     {
         $this->endpoint = ($endpoint_type === 'Test') ? self::ENDPOINT_TEST : self::ENDPOINT_PRODUCTION;
 
@@ -77,12 +77,12 @@ class UpsOAuthApi extends base
     // by a class extension, but the value returned can be used by class extensions
     // to "do the right thing" if/when another method or method-parameter is introduced.
     //
-    final public function getUpsOAuthApiVersion()
+    final public function getUpsOAuthApiVersion(): string
     {
         return $this->upsOAuthApiVersion;
     }
 
-    protected function initializeValueMappings()
+    protected function initializeValueMappings(): void
     {
         // -----
         // UPS "Pickup Methods", mapped from the MODULE_SHIPPING_UPSOAUTH_PICKUP_METHOD configuration
@@ -187,12 +187,12 @@ class UpsOAuthApi extends base
         ];
     }
 
-    public function setCurrencyCode($currency_code)
+    public function setCurrencyCode(string $currency_code): void
     {
         $this->currencyCode = $currency_code;
     }
 
-    public function getUpsEndpoint()
+    public function getUpsEndpoint(): string
     {
         return $this->endpoint;
     }
@@ -201,7 +201,7 @@ class UpsOAuthApi extends base
     // Retrieves an OAuth token from UPS to use in follow-on requests, returning that value to
     // the caller.
     //
-    public function getOAuthToken($client_id, $client_secret)
+    public function getOAuthToken(string $client_id, string $client_secret): bool|string
     {
         $ch = curl_init();
         curl_setopt_array($ch, [
@@ -222,10 +222,6 @@ class UpsOAuthApi extends base
             $this->debugLog('CURL error requesting Token (' . curl_errno($ch) . ', ' . curl_error($ch) . ')');
         } else {
             $token = json_decode($response);
-         }
-
-        if (PHP_VERSION_ID < 80000) {
-            curl_close($ch);
         }
 
         return $token;
@@ -236,7 +232,7 @@ class UpsOAuthApi extends base
     // object that represents the received quote information or (bool)false if an error, either
     // CURL or UPS, is indicated.
     //
-    public function getAllUpsQuotes($oauth_token)
+    public function getAllUpsQuotes(string $oauth_token): bool|string
     {
         $ch = curl_init();
         curl_setopt_array($ch, [
@@ -264,9 +260,6 @@ class UpsOAuthApi extends base
                 $response_details = false;
             }
         }
-        if (PHP_VERSION_ID < 80000) {
-            curl_close($ch);
-        }
 
         return $response_details;
     }
@@ -275,7 +268,7 @@ class UpsOAuthApi extends base
     // This function builds an array containing the to-be-issued Rate Request, returning
     // that array in a JSON-encoded format.
     //
-    protected function buildRateRequest()
+    protected function buildRateRequest(): string
     {
         global $order, $shipping_num_boxes, $shipping_weight;
 
@@ -423,7 +416,7 @@ class UpsOAuthApi extends base
 
         return json_encode($rate_request);
     }
-    protected function isResidentialAddress()
+    protected function isResidentialAddress(): bool
     {
         return $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_QUOTE_TYPE') === 'Residential';
     }
@@ -438,7 +431,7 @@ class UpsOAuthApi extends base
    //   products_length, products_width, products_height (decimal)
    //   products_dim_type ('in' or 'cm')
    //
-   protected function getPackageDimensions()
+   protected function getPackageDimensions(): ?array
    {
         global $order, $db, $sniffer;
 
@@ -492,7 +485,7 @@ class UpsOAuthApi extends base
     // an array of the 'interesting' quotes or (bool)false if none of the returned quotes were
     // 'interesting'.
     //
-    public function getConfiguredUpsQuotes($all_ups_quotes)
+    public function getConfiguredUpsQuotes(array $all_ups_quotes): bool|array
     {
         $quotes = [];
         $ups_service_types = $this->getServiceTypes();
@@ -522,11 +515,11 @@ class UpsOAuthApi extends base
         $this->debugLog('getConfiguredUpsQuotes, returning: ' . "\n" . var_export($quotes, true));
         return (count($quotes) === 0) ? false : $quotes;
     }
-    protected function isSaturdayQuote($next_shipment)
+    protected function isSaturdayQuote(object $next_shipment): bool
     {
         return !empty($next_shipment->TimeInTransit->ServiceSummary->SaturdayDelivery);
     }
-    protected function getEstimatedArrivalDate($next_shipment)
+    protected function getEstimatedArrivalDate(object $next_shipment): bool|string
     {
         $estimated_arrival = $next_shipment->TimeInTransit->ServiceSummary->EstimatedArrival->Arrival->Date ?? false;
 
@@ -539,16 +532,16 @@ class UpsOAuthApi extends base
         return $estimated_arrival;
     }
 
-    protected function getHandlingFee($service_code)
+    protected function getHandlingFee(string $service_code): string
     {
-        $handling_fee = trim($this->zenConfig("MODULE_SHIPPING_UPSOAUTH_HANDLING_FEE_$service_code", '0'));
+        $handling_fee = trim($this->zenConfig("MODULE_SHIPPING_UPSOAUTH_HANDLING_FEE_$service_code", ''));
         return ($handling_fee === '') ? '0' : $handling_fee;
     }
-    protected function getTransitWeightDisplayOptions()
+    protected function getTransitWeightDisplayOptions(): string
     {
-        return $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_OPTIONS');
+        return $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_OPTIONS', '');
     }
-    public function getShippingMethodsFromQuotes($method, $ups_quotes)
+    public function getShippingMethodsFromQuotes(string $method, array $ups_quotes): array
     {
         global $shipping_num_boxes;
         $per_box_multiplier = ($this->zenConfig('MODULE_SHIPPING_UPSOAUTH_HANDLING_APPLIES') === 'Box') ? $shipping_num_boxes : 1;
@@ -589,7 +582,7 @@ class UpsOAuthApi extends base
     }
 
 //    protected function getCurrentMethodQuote(array $quote_info, string $method, string $type, string $cost, $handling_fee_multiplier, $handling_fee_adder)
-    protected function getCurrentMethodQuote(array $quote_info, $method, $type, $cost, $handling_fee_multiplier, $handling_fee_adder)
+    protected function getCurrentMethodQuote(array $quote_info, $method, $type, $cost, $handling_fee_multiplier, $handling_fee_adder): array
     {
         $title = $type;
         $eta_supplied = false;
@@ -621,11 +614,11 @@ class UpsOAuthApi extends base
         ];
     }
 
-    protected function getUnitWeight()
+    protected function getUnitWeight(): string
     {
         return $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_UNIT_WEIGHT');
     }
-    public function getWeightInfo()
+    public function getWeightInfo(): string
     {
         global $shipping_num_boxes, $shipping_weight;
 
@@ -640,15 +633,15 @@ class UpsOAuthApi extends base
     // "Helper" methods to enable an extended class to provide values different than those
     // configured for the 'base' upsoauth shipping module.
     //
-    protected function getPickupMethod()
+    protected function getPickupMethod(): string
     {
         return $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_PICKUP_METHOD');
     }
-    protected function getCustomerClassificationCode()
+    protected function getCustomerClassificationCode(): string
     {
         return $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_CUSTOMER_CLASSIFICATION_CODE');
     }
-    protected function getOriginShippingAddress()
+    protected function getOriginShippingAddress(): array
     {
         return [
             'City' => $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_ORIGIN_CITY'),
@@ -657,35 +650,35 @@ class UpsOAuthApi extends base
             'CountryCode' => $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_ORIGIN_COUNTRY'),
         ];
     }
-    protected function getPackageType()
+    protected function getPackageType(): string
     {
         return $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_PACKAGE_TYPE');
     }
-    protected function getShipperNumber()
+    protected function getShipperNumber(): string
     {
         return $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_SHIPPER_NUMBER');
     }
-    protected function packagesAreInsured()
+    protected function packagesAreInsured(): bool
     {
         return $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_INSURE') === 'True';
     }
-    protected function getWeightUnit()
+    protected function getWeightUnit(): string
     {
         return $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_UNIT_WEIGHT');
     }
-    protected function getServiceTypes()
+    protected function getServiceTypes(): string
     {
         return $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_TYPES');
     }
-    protected function getShippingOrigin()
+    protected function getShippingOrigin(): string 
     {
         return $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_ORIGIN');
     }
-    protected function getShippingDaysDelay()
+    protected function getShippingDaysDelay(): int
     {
         return (int)$this->zenConfig('MODULE_SHIPPING_UPSOAUTH_SHIPPING_DAYS_DELAY');
     }
-    protected function getDaysInTransit($next_shipment)
+    protected function getDaysInTransit(object $next_shipment): bool|int
     {
         $days_in_transit = isset($next_shipment->GuaranteedDelivery->BusinessDaysInTransit) ? (int)$next_shipment->GuaranteedDelivery->BusinessDaysInTransit : false;
         if ($days_in_transit !== false) {
@@ -693,7 +686,7 @@ class UpsOAuthApi extends base
         }
         return $days_in_transit;
     }
-    protected function saturdayDeliveriesEnabled()
+    protected function saturdayDeliveriesEnabled(): bool
     {
         $include_saturdays = $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_INCLUDE_SATURDAY') === 'true';
         if ($include_saturdays === true && $this->getShippingDaysDelay() !== 0) {
@@ -702,7 +695,7 @@ class UpsOAuthApi extends base
         }
         return $include_saturdays;
     }
-    protected function getShipmentCost($next_shipment)
+    protected function getShipmentCost(object $next_shipment): string
     {
         if (isset($next_shipment->NegotiatedRateCharges->TotalCharge->MonetaryValue)) {
             $cost = $next_shipment->NegotiatedRateCharges->TotalCharge->MonetaryValue;
@@ -718,7 +711,7 @@ class UpsOAuthApi extends base
     //
     // @since upsoauth v1.4.0
     //
-    private function zenConfig($config_key, $default_value = null)
+    private function zenConfig(string $config_key, mixed $default_value = null): mixed
     {
         static $zen_config_present;
         if (!isset($zen_config_present)) {
@@ -736,7 +729,7 @@ class UpsOAuthApi extends base
         return ($default_value !== null) ? $default_value : null;
     }
 
-    protected function debugLog($message, $include_spacer = false)
+    protected function debugLog(string $message, bool $include_spacer = false): void
     {
         if ($this->debug === true) {
             $spacer = ($include_spacer === false) ? '' : "------------------------------------------\n";

@@ -18,22 +18,22 @@ class upsoauth extends base
     //
     const ZEN_CART_PLUGIN_ID = 2374;
 
-    public $code;
-    public $title;
-    public $description;
-    public $icon;
-    public $enabled;
-    public $sort_order;
-    public $quotes;
-    public $tax_class;
+    public string $code;
+    public string $title;
+    public string $description;
+    public ?string $icon = null;
+    public bool $enabled;
+    public ?int $sort_order;
+    public array $quotes;
+    public int $tax_class;
 
-    protected $moduleVersion = '1.5.0-beta2';
-    protected $upsApi;
+    protected string $moduleVersion = '1.5.0-beta2';
+    protected object $upsApi;
 
-    protected $_check;
+    protected int $_check;
 
-    protected $debug;
-    protected $logfile;
+    protected bool $debug;
+    protected string $logfile;
 
     public function __construct()
     {
@@ -44,11 +44,11 @@ class upsoauth extends base
         }
         $this->description = MODULE_SHIPPING_UPSOAUTH_TEXT_DESCRIPTION;
 
-        $this->sort_order = $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_SORT_ORDER');
-        if ($this->sort_order === null) {
+        $sort_order = $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_SORT_ORDER');
+        if ($sort_order === null) {
             return;
         }
-        $this->sort_order = (int)$this->sort_order;
+        $this->sort_order = (int)$sort_order;
 
         $this->enabled = ($this->zenConfig('MODULE_SHIPPING_UPSOAUTH_STATUS') === 'True');
         $this->debug = ($this->zenConfig('MODULE_SHIPPING_UPSOAUTH_DEBUG') === 'true');
@@ -62,7 +62,7 @@ class upsoauth extends base
         }
     }
 
-    protected function adminInitializationChecks($is_installation = false)
+    protected function adminInitializationChecks(bool $is_installation = false): void
     {
         global $db, $current_page, $messageStack;
 
@@ -239,13 +239,13 @@ class upsoauth extends base
         }
     }
 
-    protected function upsOAuthApiExists()
+    protected function upsOAuthApiExists(): bool
     {
-        $upsoauth_api_class = $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_API_CLASS');
-        return ($upsoauth_api_class !== '' && file_exists(DIR_FS_CATALOG . DIR_WS_MODULES . '/shipping/upsoauth/' . $upsoauth_api_class . '.php'));
+        $upsoauth_api_class = $this->zenConfig('MODULE_SHIPPING_UPSOAUTH_API_CLASS', '');
+        return ($upsoauth_api_class !== '' && is_file(DIR_FS_CATALOG . DIR_WS_MODULES . '/shipping/upsoauth/' . $upsoauth_api_class . '.php'));
     }
 
-    protected function storefrontInitialization()
+    protected function storefrontInitialization(): void
     {
         global $template, $current_page_base;
 
@@ -256,7 +256,7 @@ class upsoauth extends base
         }
     }
 
-    public function update_status()
+    public function update_status(): void
     {
         global $order, $db, $spider_session;
 
@@ -328,7 +328,7 @@ class upsoauth extends base
     // Retrieves an OAuth token from UPS to use in follow-on requests.  If successfully retrieved,
     // the token and its expiration time are saved in the customer's session.
     //
-    protected function getOAuthToken()
+    protected function getOAuthToken(): bool
     {
         // -----
         // Load the UpsOAuth API class, if not already loaded and instantiate a
@@ -375,7 +375,7 @@ class upsoauth extends base
         return $token_retrieved;
     }
 
-    protected function autoDisableSendEmail($email_message)
+    protected function autoDisableSendEmail(string $email_message): void
     {
         global $db;
         $db->Execute(
@@ -397,7 +397,7 @@ class upsoauth extends base
         );
     }
 
-    public function quote($method = '')
+    public function quote($method = ''): array
     {
         global $order, $messageStack, $current_page_base;
 
@@ -572,7 +572,7 @@ class upsoauth extends base
     // Make sure that the currency-code specified is within the range of those currently enabled for the
     // store, defaulting to the store's default currency (with a log generated) if not.
     //
-    private function initCurrencyCode()
+    private function initCurrencyCode(): void
     {
         $currency_code = $this->zenConfig('DEFAULT_CURRENCY');
         if (!class_exists('currencies')) {
@@ -587,7 +587,7 @@ class upsoauth extends base
         $this->upsApi->setCurrencyCode($currency_code);
     }
 
-    protected function debugLog($message, $include_spacer = false)
+    protected function debugLog(string $message, bool $include_spacer = false): void
     {
         if ($this->debug === true) {
             $spacer = ($include_spacer === false) ? '' : "------------------------------------------\n";
@@ -601,7 +601,7 @@ class upsoauth extends base
     //
     // @since v1.4.0
     //
-    private function zenConfig($config_key, $default_value = null)
+    private function zenConfig(string $config_key, mixed $default_value = null): mixed
     {
         static $zen_config_present;
         if (!isset($zen_config_present)) {
@@ -622,7 +622,7 @@ class upsoauth extends base
     // -----
     // Public functions used during admin configuration.
     //
-    public function check()
+    public function check(): int
     {
         global $db;
 
@@ -638,7 +638,7 @@ class upsoauth extends base
         return $this->_check;
     }
 
-    public function install()
+    public function install(): void
     {
         global $db;
         $db->Execute(
@@ -716,7 +716,7 @@ class upsoauth extends base
         $this->notify('NOTIFY_SHIPPING_UPSOAUTH_INSTALLED');
     }
 
-    public function remove()
+    public function remove(): void
     {
         global $db;
         $db->Execute(
@@ -730,7 +730,7 @@ class upsoauth extends base
         $this->notify('NOTIFY_SHIPPING_UPSOAUTH_UNINSTALLED');
     }
 
-    public function keys()
+    public function keys(): array
     {
         $keys_list = [
             'MODULE_SHIPPING_UPSOAUTH_VERSION',

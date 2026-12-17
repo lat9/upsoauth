@@ -28,7 +28,7 @@ img { margin-left: 20px; max-width: 95%; }
 <p>Support Thread at Zen Cart Forums: <a href="https://www.zen-cart.com/showthread.php?229558-UPS-Shipping-using-RESTful-OAuth-API-Support-Thread" target="_blank">https://www.zen-cart.com/showthread.php?229558-UPS-Shipping-using-RESTful-OAuth-API-Support-Thread</a></p>
 <p>Zen Cart Plugin Download Link: <a href="https://www.zen-cart.com/downloads.php?do=file&id=2374" target="_blank">https://www.zen-cart.com/downloads.php?do=file&id=2374</a></p>
 <p>GitHub repository: <a href="https://github.com/lat9/upsoauth" target="_blank">https://github.com/lat9/upsoauth</a></p>
-<p>Requires PHP 7.0 or later</p>
+<p>Requires PHP 7.4 or later</p>
 
 <h4>Contributers and Copyrights</h4>
 <p>Copyright &copy; 2023-2026, <a href="https://vinosdefrutastropicales.com" target="_blank">Vinos de Frutas Tropicales</a></p>
@@ -90,11 +90,12 @@ img { margin-left: 20px; max-width: 95%; }
 <hr>
 <h2>Version History</h2>
 <ul>
-    <li>1.5.0-beta1, 2026-07-24 (lat9)<ul>
+    <li>1.5.0-beta2, 2026-12-17 (lat9)<ul>
         <li>BUGFIX: Correct automatically-updated message; should be issued once per update.</li>
         <li>BUGFIX: Auto-disable if UPS indicates that the <var>Shipper Number</var> is invalid; UPS error code <code>111580</code>.</li>
         <li>BUGFIX: Correct per-box handling-fee multiplier for fixed-amount handling fees.</li>
         <li>CHANGE: Add configuration setting to enable Saturday delivery option.</li>
+        <li>BUGFIX: Correct spelling of 'UPS 10kg box'; should be 'UPS 10kg Box'.</li>
         <li>The following files were changed:<ol>
             <li>/includes/languages/english/modules/shipping/lang.upsoauth.php</li>
             <li>/includes/languages/english/modules/shipping/upsoauth.php</li>

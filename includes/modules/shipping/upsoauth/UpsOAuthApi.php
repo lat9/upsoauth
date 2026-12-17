@@ -201,7 +201,7 @@ class UpsOAuthApi extends base
     // Retrieves an OAuth token from UPS to use in follow-on requests, returning that value to
     // the caller.
     //
-    public function getOAuthToken(string $client_id, string $client_secret): bool|string
+    public function getOAuthToken(string $client_id, string $client_secret): bool|stdClass
     {
         $ch = curl_init();
         curl_setopt_array($ch, [
@@ -232,7 +232,7 @@ class UpsOAuthApi extends base
     // object that represents the received quote information or (bool)false if an error, either
     // CURL or UPS, is indicated.
     //
-    public function getAllUpsQuotes(string $oauth_token): bool|string
+    public function getAllUpsQuotes(string $oauth_token): bool|stdClass
     {
         $ch = curl_init();
         curl_setopt_array($ch, [
@@ -485,7 +485,7 @@ class UpsOAuthApi extends base
     // an array of the 'interesting' quotes or (bool)false if none of the returned quotes were
     // 'interesting'.
     //
-    public function getConfiguredUpsQuotes(array $all_ups_quotes): bool|array
+    public function getConfiguredUpsQuotes(mixed $all_ups_quotes): bool|array
     {
         $quotes = [];
         $ups_service_types = $this->getServiceTypes();

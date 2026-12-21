@@ -535,7 +535,11 @@ class UpsOAuthApi extends base
     protected function getHandlingFee(string $service_code): string
     {
         $handling_fee = trim($this->zenConfig("MODULE_SHIPPING_UPSOAUTH_HANDLING_FEE_$service_code", ''));
-        return ($handling_fee === '') ? '0' : $handling_fee;
+        $percentage_char = str_ends_with($handling_fee, '%') ? '%' : '';
+        $minus_sign = str_starts_with($handling_fee, '-') ? '-' : '';
+        $handling_fee = rtrim(ltrim($handling_fee, '-'), '%');
+        $handling_fee = preg_replace('/[^0-9.]/', '', $handling_fee);
+        return ($handling_fee === '' || !is_numeric($handling_fee)) ? '0' : ($minus_sign . $handling_fee . $percentage_char);
     }
     protected function getTransitWeightDisplayOptions(): string
     {
